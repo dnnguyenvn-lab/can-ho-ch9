@@ -21,42 +21,43 @@ button:focus-visible{outline:3px solid #e29a6f;outline-offset:2px}
 <div id="stage" tabindex="0" role="application" aria-label="Mô hình 3D căn hộ CH9. Kéo để nhìn quanh, bấm xuống sàn để đi tới, hoặc dùng phím mũi tên."></div>
 
 <style>
-#info{position:fixed;left:16px;top:16px;width:min(320px,calc(100vw - 170px));background:var(--paper);border-radius:14px;padding:14px 16px 12px;box-shadow:0 8px 30px #0005}
-#info p{margin:0}#info .prj{font-size:13px;color:var(--soft)}#info h1{font-size:23px;line-height:1.15;font-weight:600;margin:2px 0 4px}#info .area{font-size:15px;font-weight:600;color:var(--copper)}#info .txt{font-size:14px;margin-top:6px;line-height:1.45}
+#info{position:fixed;left:12px;top:12px;background:#f6f1eaeb;border-radius:10px;padding:7px 12px 8px;box-shadow:0 4px 16px #0003;pointer-events:none}
+#info h1{font-size:16px;line-height:1.25;font-weight:600;margin:0}#info p{margin:0;font-size:13px;line-height:1.35;color:var(--soft)}
 </style>
-<section id="info" aria-live="polite"><p class="prj">Căn hộ CH9, HH2 Vinh Tân</p><h1 id="rname">Phòng khách</h1><p class="area" id="rarea"></p><p class="txt" id="rtext"></p></section>
+<section id="info" aria-live="polite"><h1 id="rname">Phòng khách</h1><p id="rarea"></p></section>
 
 <style>
-#map{position:fixed;right:16px;top:16px;width:190px;background:var(--paper);border-radius:14px;padding:8px;box-shadow:0 8px 30px #0005}
+#side{position:fixed;right:12px;top:12px;width:116px;display:grid;gap:8px;justify-items:end}
+#map{width:100%;background:#f6f1eaeb;border-radius:10px;padding:5px;box-shadow:0 4px 16px #0003}
+#acts{display:grid;gap:6px}#acts button{width:38px;height:38px;min-height:0;display:grid;place-items:center;background:#f6f1eaeb;border-radius:10px;box-shadow:0 4px 16px #0003}#acts button:hover{background:#fff}#acts button[aria-pressed=true]{background:var(--copper);color:#fff}
+#acts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #map svg{display:block;width:100%;cursor:pointer}
 #labels button{position:fixed;transform:translate(-50%,-50%);left:0;top:0;background:var(--paper);border-radius:10px;padding:5px 11px;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 4px 14px #0004;white-space:nowrap}
 #labels small{display:block;font-weight:400;font-size:13px;color:var(--soft)}#labels button:hover{background:#fff}
 </style>
-<div id="map"><svg id="plan" viewBox="30 16 1540 1240" role="img" aria-label="Mặt bằng căn hộ và vị trí đang đứng"></svg></div>
+<div id="side"><div id="map"><svg id="plan" viewBox="30 16 1540 1240" role="img" aria-label="Mặt bằng căn hộ và vị trí đang đứng"></svg></div><div id="acts"><button id="tour" aria-pressed="false" title="Tự động tham quan" aria-label="Tự động tham quan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button><button id="top" aria-pressed="false" title="Nhìn từ trên" aria-label="Nhìn từ trên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/></svg></button><button id="night" aria-pressed="false" title="Buổi tối" aria-label="Buổi tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><button id="full" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
 <div id="labels" hidden></div>
 
 <style>
-#bar{position:fixed;left:0;right:0;bottom:0;padding:26px 16px 10px;background:linear-gradient(#2b232000,#2b2320c4 70%);pointer-events:none}
-#bar>*{pointer-events:auto}
-#acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-#acts button{background:var(--paper);border-radius:10px;padding:0 15px;font-size:15px;font-weight:500}#acts button:hover{background:#fff}#acts button[aria-pressed=true]{background:var(--copper);color:#fff}
-#rooms{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#rooms::-webkit-scrollbar{display:none}
-#rooms button{flex:none;color:#f6f1ea;padding:0 13px;border-radius:10px;font-size:15px;border-bottom:3px solid transparent}#rooms button:hover{background:#ffffff1f}#rooms button[aria-current=true]{background:#ffffff26;border-color:#e08a5b;font-weight:600}
-#acts button[aria-expanded=true]{background:var(--copper);color:#fff}
-#tiles{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px;padding:3px;scrollbar-width:none}#tiles::-webkit-scrollbar{display:none}
-#tiles button{flex:none;display:flex;align-items:center;gap:11px;background:var(--paper);border-radius:12px;padding:6px 16px 6px 6px;text-align:left;font-size:15px;font-weight:600;line-height:1.3}#tiles button:hover{background:#fff}#tiles button[aria-checked=true]{outline:3px solid #e08a5b}
-#tiles i{width:58px;height:58px;border-radius:8px;background-size:200%;border:1px solid var(--line)}#tiles small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-#note{color:#dccfc1;font-size:13px;margin:6px 0 0;line-height:1.4}
-#tip{margin:0 auto 12px;background:#2b2320e6;color:#f6f1ea;border-radius:10px;padding:10px 16px;font-size:15px;text-align:center;max-width:100%;width:max-content;transition:opacity .5s;pointer-events:none}
-@media(max-width:640px){#info{padding:10px 12px;top:10px;left:10px;width:calc(100vw - 142px)}#info h1{font-size:19px}#info .txt{display:none}#map{width:112px;top:10px;right:10px;padding:5px}#acts button{padding:0 11px;font-size:14px}#bar{padding-inline:10px}#rooms button{padding:0 11px;font-size:14px}#tip{font-size:14px}#full{display:none}#info .prj,#info .area{font-size:13px}#labels button{font-size:13px;padding:3px 7px}#labels small{display:none}}
-@media(max-height:480px){#info .txt,#note{display:none}#map{width:120px}}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:22px 12px 7px;background:linear-gradient(#2b232000,#2b2320a6 75%);pointer-events:none}
+#bar button,#opts{pointer-events:auto}
+#row{display:flex;align-items:center;gap:14px}
+#mats{flex:none;display:flex;gap:6px}#mats button{min-height:36px;background:#f6f1eaeb;border-radius:9px;padding:0 12px;font-size:14px;font-weight:500}#mats button:hover{background:#fff}#mats button[aria-expanded=true]{background:var(--copper);color:#fff}
+#rooms{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}#rooms::-webkit-scrollbar{display:none}
+#rooms button{flex:none;min-height:36px;color:#f6f1ea;padding:0 8px;border-radius:8px;font-size:14px;text-shadow:0 1px 3px #0008}#rooms button:hover{background:#ffffff1f}#rooms button[aria-current=true]{background:#ffffff33;font-weight:600}
+#opts{display:flex;gap:6px;overflow-x:auto;width:max-content;max-width:100%;margin-bottom:6px;padding:3px;scrollbar-width:none}#opts::-webkit-scrollbar{display:none}
+#opts button{flex:none;display:flex;align-items:center;gap:8px;background:#f6f1eaf2;border-radius:9px;padding:4px 12px 4px 4px;text-align:left;font-size:14px;font-weight:600;line-height:1.25}#opts button:hover{background:#fff}#opts button[aria-checked=true]{outline:2.5px solid #e08a5b}
+#opts i{width:38px;height:38px;border-radius:6px;background-size:cover;border:1px solid var(--line);overflow:hidden;display:grid}#opts i b{background-size:cover}#opts small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#note{color:#e6dbce;font-size:12px;margin:3px 0 0;line-height:1.3;opacity:.85}
+#tip{margin:0 auto 8px;background:#2b2320d9;color:#f6f1ea;border-radius:9px;padding:7px 13px;font-size:14px;text-align:center;max-width:100%;width:max-content;transition:opacity .5s;pointer-events:none}
+@media(max-width:1180px){#row{flex-direction:column;align-items:stretch;gap:5px}}
+@media(max-width:640px){#info{left:8px;top:8px;padding:5px 10px 6px}#info h1{font-size:15px}#side{right:8px;top:8px;width:88px}#map{padding:4px}#acts button{width:40px;height:40px}#bar{padding-inline:8px}#mats button{min-height:40px}#rooms button{min-height:40px}#full{display:none!important}#labels button{font-size:13px;padding:3px 7px}#labels small{display:none}}
+@media(max-height:480px){#note{display:none}#side{width:90px}#acts{grid-auto-flow:column}}
 </style>
 <nav id="bar"><div id="tip" hidden>Kéo để nhìn quanh. Bấm xuống sàn để đi tới.</div>
-<div id="acts">
-<button id="tour" aria-pressed="false">Tự động tham quan</button><button id="top" aria-pressed="false">Nhìn từ trên</button><button id="night" aria-pressed="false">Buổi tối</button><button id="tile" aria-expanded="false" aria-controls="tiles">Gạch sàn</button><button id="full">Toàn màn hình</button></div>
-<div id="tiles" role="radiogroup" aria-label="Chọn mẫu gạch sàn 80x80" hidden></div>
-<div id="rooms"></div>
-<p id="note">Hình ảnh minh họa theo hồ sơ concept. Diện tích quy đổi từ mặt bằng thiết kế, vật liệu và nội thất có thể khác khi bàn giao.</p></nav>
+<div id="opts" role="radiogroup" hidden></div>
+<div id="row"><div id="mats"><button data-m="gach" aria-expanded="false" aria-controls="opts">Gạch sàn</button><button data-m="bep" aria-expanded="false" aria-controls="opts">Tủ bếp</button><button data-m="son" aria-expanded="false" aria-controls="opts">Màu sơn</button></div><div id="rooms"></div></div>
+<p id="note">Hình ảnh minh họa, vật liệu và nội thất có thể khác khi bàn giao.</p></nav>
 
 <style>
 #load{position:fixed;inset:0;background:#2b2320;color:#f6f1ea;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;transition:opacity .7s}
@@ -66,7 +67,7 @@ button:focus-visible{outline:3px solid #e29a6f;outline-offset:2px}
 
 <script>
 {
-const $=i=>document.getElementById(i),files=['three.min.js','textures.js?v=4','scene.js?v=4','light.js?v=4'];
+const $=i=>document.getElementById(i),files=['three.min.js','textures.js?v=5','scene.js?v=5','light.js?v=5'];
 const fail=t=>{$('pt').textContent=t;$('load').hidden=false;$('load').style.opacity=1};
 const step=(p,t)=>{$('pb').style.width=p+'%';if(t)$('pt').textContent=t};
 const add=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(Error(f));document.body.append(s)});
@@ -82,7 +83,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.05,80);cam.rotation.
 // ---- vật liệu ----
 const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,hex=h=>new T.Vector3(...[1,3,5].map(i=>lin(parseInt(h.substr(i,2),16)/255)));
 const aniso=Math.min(8,R.capabilities.getMaxAnisotropy()),tex={};
-await Promise.all(Object.entries(TEX).map(([k,u])=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=k.startsWith('fl')||k=='tilew'||k=='wcfl'||k=='kst'||k=='quilt'||k=='hound'||k=='weave'||k=='deck'?T.RepeatWrapping:T.MirroredRepeatWrapping;t.anisotropy=aniso;t.needsUpdate=true;tex[k]=t;ok()};im.onerror=no;im.src=u})));
+await Promise.all(Object.entries(TEX).map(([k,u])=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=k.startsWith('fl')||k=='tilew'||k=='wcfl'||k=='kst'||k=='dabe'||k=='kinhsoc'||k=='quilt'||k=='hound'||k=='weave'||k=='deck'?T.RepeatWrapping:T.MirroredRepeatWrapping;t.anisotropy=aniso;t.needsUpdate=true;tex[k]=t;ok()};im.onerror=no;im.src=u})));
 const G={uDay:{value:1},uLamp:{value:1},uExp:{value:1},uOut:{value:1},uSkyC:{value:new T.Vector3(1,1,1)},uMir:{value:null},uVP:{value:new T.Matrix4()},uPl:{value:0},uRef:{value:1},uAmb:{value:0}};
 const VS=`attribute vec3 lD;attribute vec3 lL;varying vec3 vE,vF,vN,vP;varying vec2 vU;void main(){vE=lD*lD*4.;vF=lL*lL*4.;vN=normal;vP=position;vU=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 const OUT=`uniform float uExp,uOut;vec3 tone(vec3 c){if(uOut<.5)return c;c*=uExp;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}`;
@@ -103,13 +104,13 @@ const eye={living:[900,400],wc1:[250,200],wc2:[250,640],master:[440,960],bed2:[9
 for(const r in RB){const b=RB[r];boxes[r]=[new T.Vector3(X(b[0]),0,Z(b[1])),new T.Vector3(X(b[2]),H,Z(b[3])),new T.Vector3(X(eye[r][0]),1.45,Z(eye[r][1]))];if(r!='ext')cubes[r]=new T.WebGLCubeRenderTarget(phone?256:512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})}
 const white=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);white.needsUpdate=true;G.uMir.value=white;
 const bin=atob(LIGHT),LB=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)LB[i]=bin.charCodeAt(i);window.LIGHT=null;
-let off=0;const tops=[],floors=[],exts=[],blanks=[];
+let off=0;const tops=[],byMat={},exts=[],blanks=[];
 for(const g of A.groups){const n=g.pos.length/3,d=A.M[g.mat],o=d[6]||{},ge=new T.BufferGeometry();
  ge.setAttribute('position',new T.BufferAttribute(new Float32Array(g.pos),3));const nn=new Int8Array(n*4),lD=new Uint8Array(n*4),lL=new Uint8Array(n*4);
  for(let i=0;i<n;i++)for(let k=0;k<3;k++){nn[i*4+k]=Math.round(g.nrm[i*3+k]*127);lD[i*4+k]=LB[(off+i)*6+k];lL[i*4+k]=LB[(off+i)*6+3+k]}off+=n;
  ge.setAttribute('normal',new T.BufferAttribute(nn,4,true));ge.setAttribute('lD',new T.BufferAttribute(lD,4,true));ge.setAttribute('lL',new T.BufferAttribute(lL,4,true));ge.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.uv),2));ge.setIndex(new T.BufferAttribute(n>65535?new Uint32Array(g.idx):new Uint16Array(g.idx),1));
  const b=boxes[g.room],tr=!!o.alpha,m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:tr,depthWrite:!tr,side:o.two?T.DoubleSide:T.FrontSide,uniforms:{...G,uT:{value:d[0]?tex[d[0]]:white},uHas:{value:d[0]?1:0},uTint:{value:hex(d[1])},uGain:{value:o.gain||1},uK:{value:g.room=='logia'?.42:1},uGl:{value:d[3]},uMe:{value:d[4]},uLod:{value:d[5]*(phone?.8:1)},uA:{value:o.alpha||1},uEm:{value:o.emit?o.emit*(o.alpha?1:2.6):0},uSheer:{value:o.day||0},uMirr:{value:o.mirror?1:0},uIsPl:{value:o.planar?1:0},uC:{value:cubes[g.room=='ext'?'living':g.room].texture},uB0:{value:b[0]},uB1:{value:b[1]},uCP:{value:b[2]}}});
- const me=new T.Mesh(ge,m);me.renderOrder=g.mat=='sheer'?2:tr?3:0;me.matrixAutoUpdate=false;scene.add(me);if(g.top)tops.push(me);if(o.planar)floors.push(me);if(g.room=='ext')exts.push(me);g.pos=g.nrm=g.uv=g.smp=g.idx=null}
+ const me=new T.Mesh(ge,m);me.renderOrder=g.mat=='sheer'?2:tr?3:0;me.matrixAutoUpdate=false;scene.add(me);if(g.top)tops.push(me);(byMat[g.mat]=byMat[g.mat]||[]).push(me);if(g.room=='ext')exts.push(me);g.pos=g.nrm=g.uv=g.smp=g.idx=null}
 const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{uExp:G.uExp,uOut:G.uOut,uN:{value:0}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
  fragmentShader:`varying vec3 p;uniform float uN;${OUT}void main(){float y=normalize(p).y;vec3 d=mix(vec3(.47,.52,.56),vec3(.13,.25,.46),smoothstep(0.,.7,y));d=mix(vec3(.2,.25,.2),d,smoothstep(-.12,.015,y));vec3 n=mix(vec3(.075,.07,.1),vec3(.012,.018,.045),smoothstep(-.05,.5,y));n=mix(vec3(.02,.02,.025),n,smoothstep(-.1,.0,y));gl_FragColor=vec4(tone(mix(d,n,uN)),1.);}`});
 const sky=new T.Mesh(new T.SphereGeometry(40,32,16),skyM);sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
@@ -120,31 +121,44 @@ const nil=new T.WebGLCubeRenderTarget(1,{type:T.HalfFloatType}),mats=[];scene.tr
 function capture(){mats.forEach(m=>m[0].value=nil.texture);G.uMir.value=white;const t=tops.map(m=>m.visible),bg=scene.background;tops.forEach(m=>m.visible=true);sky.visible=true;scene.background=null;G.uOut.value=0;G.uRef.value=0;G.uPl.value=0;for(const r in cubes){const c=new T.CubeCamera(.05,60,cubes[r]);c.position.copy(boxes[r][2]);c.update(R,scene)}mats.forEach(m=>m[0].value=m[1]);G.uOut.value=1;G.uRef.value=1;tops.forEach((m,i)=>m.visible=t[i]);scene.background=bg}
 function mood(n){night=n;G.uDay.value=n?.02:3.6;G.uLamp.value=n?.8:.5;G.uExp.value=n?2.75:2.7;G.uSkyC.value.set(...(n?[.02,.025,.045]:[1,1.03,1.06]));skyM.uniforms.uN.value=n?1:0;$('night').setAttribute('aria-pressed',n);capture();dirty=true}
 
-// ---- mẫu gạch sàn: hãng, tên, ảnh ----
-const TL=[['Thạch Bàn','Mẫu 1, kem','floor'],['Thạch Bàn','Mẫu 2, vân cát xám be','fl_tb2'],['Prime','27643, vân đá xám','fl_prime'],['Viglacera','P24GM8832, xám sáng','fl_vig']];
-$('tiles').innerHTML=TL.map((t,i)=>`<button role="radio" aria-checked="false" data-t="${i}"><i></i><span>${t[0]}<small>${t[1]}</small></span></button>`).join('');
-const tb=[...$('tiles').children];tb.forEach((b,i)=>b.firstChild.style.backgroundImage=`url(${TEX[TL[i][2]]})`);
-function tile(i,cap){floors.forEach(m=>m.material.uniforms.uT.value=tex[TL[i][2]]);tb.forEach((b,k)=>b.setAttribute('aria-checked',k==i));if(cap){capture();dirty=true;try{localStorage.setItem('ch9-gach',i)}catch(e){}}}
-$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tile(+b.dataset.t,true)});
-$('tile').onclick=()=>{const o=$('tiles').hidden;$('tiles').hidden=!o;$('tile').setAttribute('aria-expanded',o);hint()};
-{let i=0;try{i=+localStorage.getItem('ch9-gach')||0}catch(e){}tile(TL[i]?i:0,false)}
+// ---- bộ chọn vật liệu: gạch sàn, tủ bếp, màu sơn ----
+function put(mat,t,tint,gl,lod,me){(byMat[mat]||[]).forEach(m=>{const u=m.material.uniforms;u.uT.value=t?tex[t]:white;u.uHas.value=t?1:0;if(tint)u.uTint.value=hex(tint);if(gl!=null){u.uGl.value=gl;u.uLod.value=lod*(phone?.8:1);u.uMe.value=me||0}})}
+const W='#ffffff';
+const SET={
+ gach:{ten:'Mẫu gạch sàn 80x80',ds:[['Thạch Bàn','Mẫu 1, kem','floor'],['Thạch Bàn','Mẫu 2, vân cát','fl_tb2'],['Prime','27643, vân đá xám','fl_prime'],['Viglacera','P24GM8832, xám sáng','fl_vig']],
+  hinh:o=>`<b style="background-image:url(${TEX[o[2]]});background-size:200%"></b>`,dat:o=>put('floor',o[2])},
+ bep:{ten:'Màu tủ bếp',ds:[
+  ['Mẫu 1','Xám sáng, xám nâu',['#c3bdb8','#625955'],{kup:[0,'#c3bdb8',.3,1.6],kgl:[0,'#c3bdb8',.3,1.6],kfg:[0,'#c3bdb8',.3,1.6],klow:[0,'#625955',.45,1.1],kfr:[0,'#4d4643',.2,2.5],kgr:[0,'#ae8a68',.75,2.4,1],kst:['kst',W,.4,1.6]}],
+  ['Mẫu 2','Trắng, gỗ sồi sáng',['#f1efeb','gosoi'],{kup:[0,'#f1efeb',.3,1.6],kgl:['kinhsoc',W,.5,1.4],kfg:['gosoi',W,.07,4],klow:['gosoi',W,.07,4],kfr:[0,'#a8957f',.05,4],kgr:[0,'#5d4c3d',.05,4],kst:['kst',W,.4,1.6]},1],
+  ['Mẫu 3','Gỗ nâu xám, kính đen',['godam','godam','#141315'],{kup:['godam',W,.07,4],kgl:[0,'#0e0d0f',.75,.8],kfg:['godam',W,.07,4],klow:['godam',W,.07,4],kfr:[0,'#2b2522',.05,4],kgr:[0,'#1b1817',.05,4],kst:['dabe',W,.4,1.6]}]],
+  hinh:o=>o[2].map(c=>`<b style="background:${c[0]=='#'?c:`url(${TEX[c]}) center/300%`}"></b>`).join(''),
+  dat:o=>{for(const k in o[3])put(k,...o[3][k]);(byMat.kgf||[]).forEach(m=>m.visible=!!o[4])}},
+ son:{ten:'Màu sơn tường',ds:[['AP14-1','Trắng xám','#ecebe3'],['AP57-2','Be sáng','#e2d9c9']],
+  hinh:o=>`<b style="background:${o[2]}"></b>`,dat:o=>put('paint',0,o[2])}};
+let mo=null;const chon={};
+function pick1(k,i,luu){const s=SET[k];if(!s.ds[i])i=0;chon[k]=i;s.dat(s.ds[i]);[...$('opts').children].forEach((b,n)=>{if(mo==k)b.setAttribute('aria-checked',n==i)});if(luu){capture();dirty=true;try{localStorage.setItem('ch9-'+k,i)}catch(e){}}}
+function openSet(k){mo=k;const s=SET[k];$('opts').hidden=!k;document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-expanded',b.dataset.m==k));if(!k)return;
+ $('opts').setAttribute('aria-label',s.ten);$('opts').innerHTML=s.ds.map((o,i)=>`<button role="radio" aria-checked="${i==chon[k]}" data-i="${i}"><i>${s.hinh(o)}</i><span>${o[0]}<small>${o[1]}</small></span></button>`).join('');$('opts').scrollLeft=0}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick1(mo,+b.dataset.i,true)});
+$('mats').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hint();const k=mo==b.dataset.m?null:b.dataset.m;openSet(k);if(k=='bep'&&mode=='in'&&cur[0]!='bep'){stop();room('bep')}});
+for(const k in SET){let i=0;try{i=+localStorage.getItem('ch9-'+k)||0}catch(e){}pick1(k,i,false)}
 // ---- phòng ----
 const area=r=>A.rooms.filter(q=>q[0]==r).reduce((s,q)=>s+(q[3]-q[1])*(q[4]-q[2])*S*S,0)-(r.startsWith('wc')?116*56*S*S:0);
 const fmt=v=>'Khoảng '+v.toFixed(1).replace('.',',')+'\u00a0m²';
-const P=[ // id, tên, phòng, đứng, nhìn, mô tả, vị trí nhãn
-['sanh-vao','Sảnh vào','living',[92,362],[700,372,1.3],'Tủ giày cao kịch trần, hốc trang trí mặt đá có đèn thả và gương soi trước khi ra cửa.',[250,360]],
-['phong-khach','Phòng khách','living',[925,655],[1245,240,1.12],'Vách tivi vân đá travertine nằm thẳng trục sofa, trần thạch cao phẳng màu trắng, sàn gạch 80x80 chọn được mẫu.',[1190,400]],
-['bep','Bếp','living',[800,400],[560,95,1.25],'Bếp chữ L, tủ trên xám sáng, tủ dưới xám nâu bóng, mặt đá vân xám, lò nướng âm tủ, khoang tủ lạnh cùng màu cánh tủ.',[640,180]],
-['ban-an','Bàn ăn','living',[575,385],[790,650,.9],'Bàn 6 chỗ mặt đá trắng Calacatta, cụm đèn thủy tinh, tranh lớn treo tường.',[752,600]],
-['phong-master','Phòng ngủ Master','master',[528,850],[190,1060,1.2],'Có phòng vệ sinh riêng, tủ áo cánh kính, bàn trang điểm cạnh cửa sổ.',[330,1010]],
-['phong-ngu-2','Phòng ngủ 2','bed2',[985,868],[700,1070,1.2],'Giường đôi, tủ áo, bàn trang điểm và bàn học có kệ sách sát cửa sổ.',[800,1050]],
-['phong-ngu-3','Phòng ngủ 3','bed3',[1175,822],[1375,1120,1.2],'Phòng cho bé tông hồng đất, tủ áo trắng, bàn học dài cạnh cửa sổ.',[1340,1000]],
-['ve-sinh-1','Vệ sinh chung','wc1',[372,222],[322,96,1.08],'Lavabo bán âm trên bàn đá vân xám, sàn gạch vân đá xám, tường ốp gạch kem sáng.',[250,170]],
-['ve-sinh-2','Vệ sinh Master','wc2',[372,676],[322,532,1.08],'Mở cửa thẳng vào phòng ngủ Master, cùng bộ gạch và lavabo với vệ sinh chung.',[250,630]],
-['logia','Logia','logia',[1474,235],[1478,600,1.15],'Lát gạch vân đá xám 60x60, lan can thép, có chỗ phơi đồ và khoang máy giặt riêng.',[1474,400]]];
+const P=[ // id, tên, phòng, đứng, nhìn, vị trí nhãn
+['sanh-vao','Sảnh vào','living',[92,362],[700,372,1.3],[250,360]],
+['phong-khach','Phòng khách','living',[925,655],[1245,240,1.12],[1190,400]],
+['bep','Bếp','living',[800,400],[560,95,1.25],[640,180]],
+['ban-an','Bàn ăn','living',[575,385],[790,650,.9],[752,600]],
+['phong-master','Phòng ngủ Master','master',[528,850],[190,1060,1.2],[330,1010]],
+['phong-ngu-2','Phòng ngủ 2','bed2',[985,868],[700,1070,1.2],[800,1050]],
+['phong-ngu-3','Phòng ngủ 3','bed3',[1175,822],[1375,1120,1.2],[1340,1000]],
+['ve-sinh-1','Vệ sinh chung','wc1',[372,222],[322,96,1.08],[250,170]],
+['ve-sinh-2','Vệ sinh Master','wc2',[372,676],[322,532,1.08],[250,630]],
+['logia','Logia','logia',[1474,235],[1478,600,1.15],[1474,400]]];
 $('rooms').innerHTML=P.map(p=>`<button data-r="${p[0]}">${p[1]}</button>`).join('');
 const names={living:'phong-khach'};let cur=P[1];
-function show(p){if(cur===p&&$('rarea').textContent)return;cur=p;$('rname').textContent=p[1];$('rarea').textContent=p[2]=='living'?'Khu khách, bếp, ăn: '+fmt(area('living')).toLowerCase():fmt(area(p[2]));$('rtext').textContent=p[5];document.querySelectorAll('#rooms button').forEach(b=>{const on=b.dataset.r==p[0];b.setAttribute('aria-current',on);if(on)$('rooms').scrollTo({left:b.offsetLeft-$('rooms').clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'})})}
+function show(p){if(cur===p&&$('rarea').textContent)return;cur=p;$('rname').textContent=p[1];$('rarea').textContent=p[2]=='living'?'Khách, bếp, ăn: '+fmt(area('living')).slice(6):fmt(area(p[2]));document.querySelectorAll('#rooms button').forEach(b=>{const on=b.dataset.r==p[0];b.setAttribute('aria-current',on);if(on)$('rooms').scrollTo({left:b.offsetLeft-$('rooms').clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'})})}
 function here(){const x=me.x/S+A.OX,z=me.z/S+A.OZ;let r=null;for(const q of A.rooms)if(x>q[1]-7&&x<q[3]+7&&z>q[2]-7&&z<q[4]+7)r=q[0];if(!r)return;if(r=='living'){show(x<450?P[0]:x<900&&z<330?P[2]:x<900?P[3]:P[1])}else show(P.find(p=>p[2]==r))}
 
 // ---- lưới đi lại ----
@@ -170,7 +184,7 @@ const at=(w,d)=>{d=Math.max(0,Math.min(w.L,d));let i=1;while(i<w.c.length-1&&w.c
 function room(id,jump){const p=P.find(q=>q[0]==id);if(!p)return;if(mode=='top')setTop(false);const x=X(p[3][0]),z=Z(p[3][1]);if(jump){me.x=x;me.z=z;[me.yaw,me.pitch]=aim(x,z,p[4]);walk=null;show(p);dirty=true}else{go(x,z,p[4],true);if(walk)walk.to=p;show(p)}}
 // ---- nhìn từ trên ----
 const orb={a:.0,e:1.12,r:17};
-function setTop(v){mode=v?'top':'in';walk=null;tops.forEach(m=>m.visible=!v);$('labels').hidden=!v;$('info').hidden=v;$('map').hidden=v;$('top').setAttribute('aria-pressed',v);G.uAmb.value=v?.42:0;sky.visible=!v;scene.background=v?new T.Color(.075,.055,.047):null;if(v)fit();dirty=true}
+function setTop(v){mode=v?'top':'in';walk=null;tops.forEach(m=>m.visible=!v);$('labels').hidden=!v;$('info').hidden=v;$('map').style.display=v?'none':'';$('top').setAttribute('aria-pressed',v);G.uAmb.value=v?.42:0;sky.visible=!v;scene.background=v?new T.Color(.075,.055,.047):null;if(v)fit();dirty=true}
 function fit(){const w=stage.clientWidth/stage.clientHeight;orb.r=Math.max(18,19.5/Math.max(.42,Math.min(1.25,w)))}
 $('labels').innerHTML=P.filter(p=>!['sanh-vao'].includes(p[0])).map(p=>`<button data-r="${p[0]}">${p[1]}${p[2]=='living'?'':`<small>${fmt(area(p[2])).replace('Khoảng ','')}</small>`}</button>`).join('');
 const lab=[...$('labels').children].map(b=>[b,P.find(p=>p[0]==b.dataset.r)]);
@@ -196,12 +210,12 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
 const pick=e=>{const b=e.target.closest('[data-r]');if(!b)return;stop();hint();const f=mode=='top';if(('#'+b.dataset.r)!=location.hash)history.replaceState(null,'','#'+b.dataset.r);room(b.dataset.r,f)};$('rooms').addEventListener('click',pick);$('labels').addEventListener('click',pick);
 $('top').onclick=()=>{stop();hint();setTop(mode!='top')};$('night').onclick=()=>mood(!night);
 $('tour').onclick=()=>{hint();if(tour)return stop();if(mode=='top')setTop(false);tour=true;ti=0;wait=0;$('tour').setAttribute('aria-pressed',true);room(P[0][0],true);wait=1.6;ti=1};
-$('full').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?d.documentElement.requestFullscreen():Promise.reject()).catch(()=>{$('full').textContent='Máy không hỗ trợ'})};if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?d.documentElement.requestFullscreen():Promise.reject()).catch(()=>{$('full').hidden=true})};if(!document.fullscreenEnabled)$('full').hidden=true;
 addEventListener('hashchange',()=>room(location.hash.slice(1)));
 const TO=['sanh-vao','bep','ban-an','phong-khach','logia','phong-ngu-3','phong-ngu-2','phong-master','ve-sinh-2','ve-sinh-1'];
 
 // ---- vẽ ----
-const vcam=new T.PerspectiveCamera();vcam.rotation.order='YXZ';let mir=null,plan=true;
+const vcam=new T.PerspectiveCamera();vcam.rotation.order='YXZ';let mir=null,plan=false; // gạch men mờ: không cần mặt gương sàn
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(ratio);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?78:68;cam.updateProjectionMatrix();if(mir)mir.dispose();const k=ratio*.55;mir=new T.WebGLRenderTarget(Math.round(w*k),Math.round(h*k),{type:T.HalfFloatType});if(mode=='top')fit();dirty=true}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 const smooth=t=>t*t*(3-2*t);
@@ -214,15 +228,15 @@ function tick(dt){
 const lv=new T.Vector3();
 function draw(){
  if(mode=='top'){cam.position.set(Math.sin(orb.a)*Math.cos(orb.e)*orb.r,Math.sin(orb.e)*orb.r,Math.cos(orb.a)*Math.cos(orb.e)*orb.r+.55);cam.lookAt(0,0,.55);if(cam.fov!=42){cam.userData.f=cam.fov;cam.fov=42;cam.updateProjectionMatrix()}G.uPl.value=0;cam.updateMatrixWorld();R.render(scene,cam);
-  const w=stage.clientWidth,h=stage.clientHeight;for(const[b,p]of lab){lv.set(X(p[6][0]),1,Z(p[6][1])).project(cam);b.style.left=(lv.x+1)/2*w+'px';b.style.top=(1-lv.y)/2*h+'px'}return}
+  const w=stage.clientWidth,h=stage.clientHeight;for(const[b,p]of lab){lv.set(X(p[5][0]),1,Z(p[5][1])).project(cam);b.style.left=(lv.x+1)/2*w+'px';b.style.top=(1-lv.y)/2*h+'px'}return}
  if(cam.userData.f){cam.fov=cam.userData.f;cam.userData.f=0;cam.updateProjectionMatrix()}
  cam.position.set(me.x,me.y,me.z);cam.rotation.set(me.pitch,me.yaw,0);cam.updateMatrixWorld();
  if(plan){vcam.projectionMatrix.copy(cam.projectionMatrix);vcam.projectionMatrixInverse.copy(cam.projectionMatrixInverse);vcam.position.set(me.x,-me.y,me.z);vcam.rotation.set(-me.pitch,me.yaw,0);vcam.updateMatrixWorld();G.uVP.value.multiplyMatrices(vcam.projectionMatrix,vcam.matrixWorldInverse);
-  G.uPl.value=0;G.uOut.value=0;G.uMir.value=white;floors.forEach(m=>m.visible=false);exts.forEach(m=>m.visible=false);R.setRenderTarget(mir);R.render(scene,vcam);R.setRenderTarget(null);floors.forEach(m=>m.visible=true);exts.forEach(m=>m.visible=true);G.uOut.value=1;G.uPl.value=1;G.uMir.value=mir.texture}else G.uPl.value=0;
+  G.uPl.value=0;G.uOut.value=0;G.uMir.value=white;exts.forEach(m=>m.visible=false);R.setRenderTarget(mir);R.render(scene,vcam);R.setRenderTarget(null);exts.forEach(m=>m.visible=true);G.uOut.value=1;G.uPl.value=1;G.uMir.value=mir.texture}else G.uPl.value=0;
  R.render(scene,cam);dot.setAttribute('transform',`translate(${me.x/S+A.OX} ${me.z/S+A.OZ}) rotate(${-me.yaw*180/Math.PI})`)}
 let last=0,slow=0,cnt=0;
 function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000,dt=Math.min(.05,raw);last=t;tick(dt);if(dirty){dirty=false;draw();if(raw<.4){cnt++;slow+=raw>.036?1:0;if(cnt>=50){if(slow>32){if(ratio>1.01){ratio=Math.max(1,ratio*.75);size()}else plan=false}cnt=slow=0}}}else cnt=slow=0}
-window.__t={tile,me,room:(i,j)=>room(i,j),mood,setTop,draw:()=>{draw()},P,tick,go,get walk(){return walk}};
+window.__t={pick1:(k,i)=>pick1(k,i,true),openSet,me,room:(i,j)=>room(i,j),mood,setTop,draw:()=>{draw()},P,tick,go,get walk(){return walk}};
 mood(false);const h0=location.hash.slice(1);room(P.some(p=>p[0]==h0)?h0:'phong-khach',true);draw();step(100);
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Máy tạm dừng hiển thị 3D. Tải lại trang để xem tiếp.')});
 requestAnimationFrame(t=>{last=t;loop(t)});$('load').style.opacity=0;setTimeout(()=>$('load').hidden=true,calm?0:700);$('tip').hidden=false;setTimeout(hint,7000)}
