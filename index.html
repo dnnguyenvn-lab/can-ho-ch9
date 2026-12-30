@@ -45,12 +45,12 @@ button:focus-visible{outline:3px solid #e29a6f;outline-offset:2px}
 #mats{flex:none;display:flex;gap:6px}#mats button{min-height:36px;background:#f6f1eaeb;border-radius:9px;padding:0 12px;font-size:14px;font-weight:500}#mats button:hover{background:#fff}#mats button[aria-expanded=true]{background:var(--copper);color:#fff}
 #rooms{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}#rooms::-webkit-scrollbar{display:none}
 #rooms button{flex:none;min-height:36px;color:#f6f1ea;padding:0 8px;border-radius:8px;font-size:14px;text-shadow:0 1px 3px #0008}#rooms button:hover{background:#ffffff1f}#rooms button[aria-current=true]{background:#ffffff33;font-weight:600}
-#opts{display:flex;gap:6px;overflow-x:auto;width:max-content;max-width:100%;margin-bottom:6px;padding:3px;scrollbar-width:none}#opts::-webkit-scrollbar{display:none}
+#opts{display:flex;gap:6px;overflow-x:auto;width:max-content;max-width:100%;margin-bottom:6px;padding:3px;scrollbar-width:none}#opts hr{display:none}#opts::-webkit-scrollbar{display:none}
 #opts button{flex:none;display:flex;align-items:center;gap:8px;background:#f6f1eaf2;border-radius:9px;padding:4px 12px 4px 4px;text-align:left;font-size:14px;font-weight:600;line-height:1.25}#opts button:hover{background:#fff}#opts button[aria-checked=true]{outline:2.5px solid #e08a5b}
 #opts i{width:38px;height:38px;border-radius:6px;background-size:cover;border:1px solid var(--line);overflow:hidden;display:grid}#opts i b{background-size:cover}#opts small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 #note{color:#e6dbce;font-size:12px;margin:3px 0 0;line-height:1.3;opacity:.85}
 #tip{margin:0 auto 8px;background:#2b2320d9;color:#f6f1ea;border-radius:9px;padding:7px 13px;font-size:14px;text-align:center;max-width:100%;width:max-content;transition:opacity .5s;pointer-events:none}
-@media(min-width:641px){#opts{flex-wrap:wrap}}
+@media(min-width:641px){#opts{flex-wrap:wrap}#opts hr{display:block;flex-basis:100%;height:0;margin:0;border:0}}
 @media(max-width:1180px){#row{flex-direction:column;align-items:stretch;gap:5px}}
 @media(max-width:640px){#info{left:8px;top:8px;padding:5px 10px 6px}#info h1{font-size:15px}#side{right:8px;top:8px;width:88px}#map{padding:4px}#acts button{width:40px;height:40px}#bar{padding-inline:8px}#mats button{min-height:40px}#rooms button{min-height:40px}#full{display:none!important}#labels button{font-size:13px;padding:3px 7px}#labels small{display:none}}
 @media(max-height:480px){#note{display:none}#side{width:90px}#acts{grid-auto-flow:column}}
@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid #e29a6f;outline-offset:2px}
 
 <script>
 {
-const $=i=>document.getElementById(i),files=['three.min.js','textures.js?v=6','scene.js?v=5','light.js?v=5'];
+const $=i=>document.getElementById(i),files=['three.min.js','textures.js?v=7','scene.js?v=5','light.js?v=5'];
 const fail=t=>{$('pt').textContent=t;$('load').hidden=false;$('load').style.opacity=1};
 const step=(p,t)=>{$('pb').style.width=p+'%';if(t)$('pt').textContent=t};
 const add=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(Error(f));document.body.append(s)});
@@ -86,7 +86,7 @@ const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,hex=h=>new T.Vector3(...[1,
 const aniso=Math.min(8,R.capabilities.getMaxAnisotropy()),tex={};
 await Promise.all(Object.entries(TEX).map(([k,u])=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=k.startsWith('fl')||k=='tilew'||k=='wcfl'||k=='kst'||k=='dabe'||k=='kinhsoc'||k=='quilt'||k=='hound'||k=='weave'||k=='deck'?T.RepeatWrapping:T.MirroredRepeatWrapping;t.anisotropy=aniso;t.needsUpdate=true;tex[k]=t;ok()};im.onerror=no;im.src=u})));
 const G={uDay:{value:1},uLamp:{value:1},uExp:{value:1},uOut:{value:1},uSkyC:{value:new T.Vector3(1,1,1)},uMir:{value:null},uVP:{value:new T.Matrix4()},uPl:{value:0},uRef:{value:1},uAmb:{value:0}};
-const VS=`attribute vec3 lD;attribute vec3 lL;varying vec3 vE,vF,vN,vP;varying vec2 vU;void main(){vE=lD*lD*4.;vF=lL*lL*4.;vN=normal;vP=position;vU=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
+const VS=`uniform vec2 uUS;attribute vec3 lD;attribute vec3 lL;varying vec3 vE,vF,vN,vP;varying vec2 vU;void main(){vE=lD*lD*4.;vF=lL*lL*4.;vN=normal;vP=position;vU=uv*uUS;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 const OUT=`uniform float uExp,uOut;vec3 tone(vec3 c){if(uOut<.5)return c;c*=uExp;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}`;
 const FS=`precision highp float;uniform sampler2D uT,uMir;uniform samplerCube uC;uniform vec3 uTint,uB0,uB1,uCP,uSkyC;uniform float uHas,uGain,uK,uGl,uMe,uLod,uA,uEm,uSheer,uMirr,uDay,uLamp,uPl,uIsPl,uRef,uAmb;uniform mat4 uVP;varying vec3 vE,vF,vN,vP;varying vec2 vU;${OUT}
 void main(){vec3 al=uTint*uGain;if(uHas>.5)al*=texture2D(uT,vU).rgb;vec3 E=vE*uDay*uK+vF*uLamp+.05*uDay*vec3(.05,.052,.055)+uAmb;vec3 V=normalize(cameraPosition-vP),N=normalize(vN);if(!gl_FrontFacing&&uSheer>.5)N=-N;
@@ -110,7 +110,7 @@ for(const g of A.groups){const n=g.pos.length/3,d=A.M[g.mat],o=d[6]||{},ge=new T
  ge.setAttribute('position',new T.BufferAttribute(new Float32Array(g.pos),3));const nn=new Int8Array(n*4),lD=new Uint8Array(n*4),lL=new Uint8Array(n*4);
  for(let i=0;i<n;i++)for(let k=0;k<3;k++){nn[i*4+k]=Math.round(g.nrm[i*3+k]*127);lD[i*4+k]=LB[(off+i)*6+k];lL[i*4+k]=LB[(off+i)*6+3+k]}off+=n;
  ge.setAttribute('normal',new T.BufferAttribute(nn,4,true));ge.setAttribute('lD',new T.BufferAttribute(lD,4,true));ge.setAttribute('lL',new T.BufferAttribute(lL,4,true));ge.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.uv),2));ge.setIndex(new T.BufferAttribute(n>65535?new Uint32Array(g.idx):new Uint16Array(g.idx),1));
- const b=boxes[g.room],tr=!!o.alpha,m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:tr,depthWrite:!tr,side:o.two?T.DoubleSide:T.FrontSide,uniforms:{...G,uT:{value:d[0]?tex[d[0]]:white},uHas:{value:d[0]?1:0},uTint:{value:hex(d[1])},uGain:{value:o.gain||1},uK:{value:g.room=='logia'?.42:1},uGl:{value:d[3]},uMe:{value:d[4]},uLod:{value:d[5]*(phone?.8:1)},uA:{value:o.alpha||1},uEm:{value:o.emit?o.emit*(o.alpha?1:2.6):0},uSheer:{value:o.day||0},uMirr:{value:o.mirror?1:0},uIsPl:{value:o.planar?1:0},uC:{value:cubes[g.room=='ext'?'living':g.room].texture},uB0:{value:b[0]},uB1:{value:b[1]},uCP:{value:b[2]}}});
+ const b=boxes[g.room],tr=!!o.alpha,m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:tr,depthWrite:!tr,side:o.two?T.DoubleSide:T.FrontSide,uniforms:{...G,uUS:{value:new T.Vector2(1,1)},uT:{value:d[0]?tex[d[0]]:white},uHas:{value:d[0]?1:0},uTint:{value:hex(d[1])},uGain:{value:o.gain||1},uK:{value:g.room=='logia'?.42:1},uGl:{value:d[3]},uMe:{value:d[4]},uLod:{value:d[5]*(phone?.8:1)},uA:{value:o.alpha||1},uEm:{value:o.emit?o.emit*(o.alpha?1:2.6):0},uSheer:{value:o.day||0},uMirr:{value:o.mirror?1:0},uIsPl:{value:o.planar?1:0},uC:{value:cubes[g.room=='ext'?'living':g.room].texture},uB0:{value:b[0]},uB1:{value:b[1]},uCP:{value:b[2]}}});
  const me=new T.Mesh(ge,m);me.renderOrder=g.mat=='sheer'?2:tr?3:0;me.matrixAutoUpdate=false;scene.add(me);if(g.top)tops.push(me);(byMat[g.mat]=byMat[g.mat]||[]).push(me);if(g.room=='ext')exts.push(me);g.pos=g.nrm=g.uv=g.smp=g.idx=null}
 const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{uExp:G.uExp,uOut:G.uOut,uN:{value:0}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
  fragmentShader:`varying vec3 p;uniform float uN;${OUT}void main(){float y=normalize(p).y;vec3 d=mix(vec3(.47,.52,.56),vec3(.13,.25,.46),smoothstep(0.,.7,y));d=mix(vec3(.2,.25,.2),d,smoothstep(-.12,.015,y));vec3 n=mix(vec3(.075,.07,.1),vec3(.012,.018,.045),smoothstep(-.05,.5,y));n=mix(vec3(.02,.02,.025),n,smoothstep(-.1,.0,y));gl_FragColor=vec4(tone(mix(d,n,uN)),1.);}`});
@@ -126,8 +126,8 @@ function mood(n){night=n;G.uDay.value=n?.02:3.6;G.uLamp.value=n?.8:.5;G.uExp.val
 function put(mat,t,tint,gl,lod,me){(byMat[mat]||[]).forEach(m=>{const u=m.material.uniforms;u.uT.value=t?tex[t]:white;u.uHas.value=t?1:0;if(tint)u.uTint.value=hex(tint);if(gl!=null){u.uGl.value=gl;u.uLod.value=lod*(phone?.8:1);u.uMe.value=me||0}})}
 const W='#ffffff';
 const SET={
- gach:{ten:'Mẫu sàn, gạch 80x80 và sàn gỗ',ds:[['Thạch Bàn','Mẫu 1, kem','floor'],['Thạch Bàn','Mẫu 2, vân cát','fl_tb2'],['Prime','27643, vân đá xám','fl_prime'],['Viglacera','P24GM8832, xám','fl_vig'],['Sàn gỗ 1','Sồi sáng, xương cá','fl_go1',1],['Sàn gỗ 2','Nâu, ghép chữ V','fl_go2',1],['Sàn gỗ 3','Sồi, ván thẳng','fl_go3',1]],
-  hinh:o=>`<b style="background-image:url(${TEX[o[2]]});background-size:200%"></b>`,dat:o=>o[3]?put('floor',o[2],W,.1,4):put('floor',o[2],W,.07,5)},
+ gach:{ten:'Mẫu sàn, gạch 80x80 và sàn gỗ',ds:[['Thạch Bàn','Mẫu 1, kem','floor'],['Thạch Bàn','Mẫu 2, vân cát','fl_tb2'],['Prime','27643, vân đá xám','fl_prime'],['Viglacera','P24GM8832, xám','fl_vig'],['Gỗ KES 615','Nâu','fl_k615',1],['Gỗ KES 685','Xám','fl_k685',1],['Gỗ KES 1270','Xám be','fl_k1270',1],['Gỗ KES 1271','Nâu xám','fl_k1271',1]],
+  hinh:o=>`<b style="background-image:url(${TEX[o[2]]});background-size:200%"></b>`,dat:o=>{put('floor',o[2],W,o[3]?.09:.07,o[3]?4.5:5);(byMat.floor||[]).forEach(m=>m.material.uniforms.uUS.value.set(...(o[3]?[1.6/2.43,1.6/1.568]:[1,1])))}},
  bep:{ten:'Màu tủ bếp',ds:[
   ['Mẫu 1','Xám sáng, xám nâu',['#c3bdb8','#625955'],{kup:[0,'#c3bdb8',.3,1.6],kgl:[0,'#c3bdb8',.3,1.6],kfg:[0,'#c3bdb8',.3,1.6],klow:[0,'#625955',.45,1.1],kfr:[0,'#4d4643',.2,2.5],kgr:[0,'#ae8a68',.75,2.4,1],kst:['kst',W,.4,1.6]}],
   ['Mẫu 2','Trắng, gỗ sồi sáng',['#f1efeb','gosoi'],{kup:[0,'#f1efeb',.3,1.6],kgl:['kinhsoc',W,.5,1.4],kfg:['gosoi',W,.07,4],klow:['gosoi',W,.07,4],kfr:[0,'#a8957f',.05,4],kgr:[0,'#5d4c3d',.05,4],kst:['kst',W,.4,1.6]},1],
@@ -138,9 +138,9 @@ const SET={
  son:{ten:'Màu sơn tường',ds:[['AP14-1','Trắng xám','#ecebe3'],['AP57-2','Be sáng','#e2d9c9']],
   hinh:o=>`<b style="background:${o[2]}"></b>`,dat:o=>put('paint',0,o[2])}};
 let mo=null;const chon={};
-function pick1(k,i,luu){const s=SET[k];if(!s.ds[i])i=0;chon[k]=i;s.dat(s.ds[i]);[...$('opts').children].forEach((b,n)=>{if(mo==k)b.setAttribute('aria-checked',n==i)});if(luu){capture();dirty=true;try{localStorage.setItem('ch9-'+k,i)}catch(e){}}}
+function pick1(k,i,luu){const s=SET[k];if(!s.ds[i])i=0;chon[k]=i;s.dat(s.ds[i]);$('opts').querySelectorAll('button').forEach((b,n)=>{if(mo==k)b.setAttribute('aria-checked',n==i)});if(luu){capture();dirty=true;try{localStorage.setItem('ch9-'+k,i)}catch(e){}}}
 function openSet(k){mo=k;const s=SET[k];$('opts').hidden=!k;document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-expanded',b.dataset.m==k));if(!k)return;
- $('opts').setAttribute('aria-label',s.ten);$('opts').innerHTML=s.ds.map((o,i)=>`<button role="radio" aria-checked="${i==chon[k]}" data-i="${i}"><i>${s.hinh(o)}</i><span>${o[0]}<small>${o[1]}</small></span></button>`).join('');const s1=$('opts').children[chon[k]];$('opts').scrollLeft=s1.offsetLeft-$('opts').offsetLeft-$('opts').clientWidth/2+s1.offsetWidth/2}
+ $('opts').setAttribute('aria-label',s.ten);$('opts').innerHTML=s.ds.map((o,i)=>`${k=='gach'&&o[3]&&!s.ds[i-1][3]?'<hr>':''}<button role="radio" aria-checked="${i==chon[k]}" data-i="${i}"><i>${s.hinh(o)}</i><span>${o[0]}<small>${o[1]}</small></span></button>`).join('');const s1=$('opts').querySelectorAll('button')[chon[k]];$('opts').scrollLeft=s1.offsetLeft-$('opts').offsetLeft-$('opts').clientWidth/2+s1.offsetWidth/2}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick1(mo,+b.dataset.i,true)});
 $('mats').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hint();const k=mo==b.dataset.m?null:b.dataset.m;openSet(k);if(k=='bep'&&mode=='in'&&cur[0]!='bep'){stop();room('bep')}});
 for(const k in SET){let i=0;try{i=+localStorage.getItem('ch9-'+k)||0}catch(e){}pick1(k,i,false)}
