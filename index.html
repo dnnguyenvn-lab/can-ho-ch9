@@ -50,13 +50,14 @@ button:focus-visible{outline:3px solid #e29a6f;outline-offset:2px}
 #opts i{width:38px;height:38px;border-radius:6px;background-size:cover;border:1px solid var(--line);overflow:hidden;display:grid}#opts i b{background-size:cover}#opts small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 #note{color:#e6dbce;font-size:12px;margin:3px 0 0;line-height:1.3;opacity:.85}
 #tip{margin:0 auto 8px;background:#2b2320d9;color:#f6f1ea;border-radius:9px;padding:7px 13px;font-size:14px;text-align:center;max-width:100%;width:max-content;transition:opacity .5s;pointer-events:none}
+@media(min-width:641px){#opts{flex-wrap:wrap}}
 @media(max-width:1180px){#row{flex-direction:column;align-items:stretch;gap:5px}}
 @media(max-width:640px){#info{left:8px;top:8px;padding:5px 10px 6px}#info h1{font-size:15px}#side{right:8px;top:8px;width:88px}#map{padding:4px}#acts button{width:40px;height:40px}#bar{padding-inline:8px}#mats button{min-height:40px}#rooms button{min-height:40px}#full{display:none!important}#labels button{font-size:13px;padding:3px 7px}#labels small{display:none}}
 @media(max-height:480px){#note{display:none}#side{width:90px}#acts{grid-auto-flow:column}}
 </style>
 <nav id="bar"><div id="tip" hidden>Kéo để nhìn quanh. Bấm xuống sàn để đi tới.</div>
 <div id="opts" role="radiogroup" hidden></div>
-<div id="row"><div id="mats"><button data-m="gach" aria-expanded="false" aria-controls="opts">Gạch sàn</button><button data-m="bep" aria-expanded="false" aria-controls="opts">Tủ bếp</button><button data-m="son" aria-expanded="false" aria-controls="opts">Màu sơn</button></div><div id="rooms"></div></div>
+<div id="row"><div id="mats"><button data-m="gach" aria-expanded="false" aria-controls="opts">Mẫu sàn</button><button data-m="bep" aria-expanded="false" aria-controls="opts">Tủ bếp</button><button data-m="son" aria-expanded="false" aria-controls="opts">Màu sơn</button></div><div id="rooms"></div></div>
 <p id="note">Hình ảnh minh họa, vật liệu và nội thất có thể khác khi bàn giao.</p></nav>
 
 <style>
@@ -67,7 +68,7 @@ button:focus-visible{outline:3px solid #e29a6f;outline-offset:2px}
 
 <script>
 {
-const $=i=>document.getElementById(i),files=['three.min.js','textures.js?v=5','scene.js?v=5','light.js?v=5'];
+const $=i=>document.getElementById(i),files=['three.min.js','textures.js?v=6','scene.js?v=5','light.js?v=5'];
 const fail=t=>{$('pt').textContent=t;$('load').hidden=false;$('load').style.opacity=1};
 const step=(p,t)=>{$('pb').style.width=p+'%';if(t)$('pt').textContent=t};
 const add=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(Error(f));document.body.append(s)});
@@ -125,12 +126,13 @@ function mood(n){night=n;G.uDay.value=n?.02:3.6;G.uLamp.value=n?.8:.5;G.uExp.val
 function put(mat,t,tint,gl,lod,me){(byMat[mat]||[]).forEach(m=>{const u=m.material.uniforms;u.uT.value=t?tex[t]:white;u.uHas.value=t?1:0;if(tint)u.uTint.value=hex(tint);if(gl!=null){u.uGl.value=gl;u.uLod.value=lod*(phone?.8:1);u.uMe.value=me||0}})}
 const W='#ffffff';
 const SET={
- gach:{ten:'Mẫu gạch sàn 80x80',ds:[['Thạch Bàn','Mẫu 1, kem','floor'],['Thạch Bàn','Mẫu 2, vân cát','fl_tb2'],['Prime','27643, vân đá xám','fl_prime'],['Viglacera','P24GM8832, xám sáng','fl_vig']],
-  hinh:o=>`<b style="background-image:url(${TEX[o[2]]});background-size:200%"></b>`,dat:o=>put('floor',o[2])},
+ gach:{ten:'Mẫu sàn, gạch 80x80 và sàn gỗ',ds:[['Thạch Bàn','Mẫu 1, kem','floor'],['Thạch Bàn','Mẫu 2, vân cát','fl_tb2'],['Prime','27643, vân đá xám','fl_prime'],['Viglacera','P24GM8832, xám','fl_vig'],['Sàn gỗ 1','Sồi sáng, xương cá','fl_go1',1],['Sàn gỗ 2','Nâu, ghép chữ V','fl_go2',1],['Sàn gỗ 3','Sồi, ván thẳng','fl_go3',1]],
+  hinh:o=>`<b style="background-image:url(${TEX[o[2]]});background-size:200%"></b>`,dat:o=>o[3]?put('floor',o[2],W,.1,4):put('floor',o[2],W,.07,5)},
  bep:{ten:'Màu tủ bếp',ds:[
   ['Mẫu 1','Xám sáng, xám nâu',['#c3bdb8','#625955'],{kup:[0,'#c3bdb8',.3,1.6],kgl:[0,'#c3bdb8',.3,1.6],kfg:[0,'#c3bdb8',.3,1.6],klow:[0,'#625955',.45,1.1],kfr:[0,'#4d4643',.2,2.5],kgr:[0,'#ae8a68',.75,2.4,1],kst:['kst',W,.4,1.6]}],
   ['Mẫu 2','Trắng, gỗ sồi sáng',['#f1efeb','gosoi'],{kup:[0,'#f1efeb',.3,1.6],kgl:['kinhsoc',W,.5,1.4],kfg:['gosoi',W,.07,4],klow:['gosoi',W,.07,4],kfr:[0,'#a8957f',.05,4],kgr:[0,'#5d4c3d',.05,4],kst:['kst',W,.4,1.6]},1],
-  ['Mẫu 3','Gỗ nâu xám, kính đen',['godam','godam','#141315'],{kup:['godam',W,.07,4],kgl:[0,'#0e0d0f',.75,.8],kfg:['godam',W,.07,4],klow:['godam',W,.07,4],kfr:[0,'#2b2522',.05,4],kgr:[0,'#1b1817',.05,4],kst:['dabe',W,.4,1.6]}]],
+  ['Mẫu 3','Gỗ nâu xám, kính đen',['godam','godam','#141315'],{kup:['godam',W,.07,4],kgl:[0,'#0e0d0f',.75,.8],kfg:['godam',W,.07,4],klow:['godam',W,.07,4],kfr:[0,'#2b2522',.05,4],kgr:[0,'#1b1817',.05,4],kst:['dabe',W,.4,1.6]}],
+  ['Mẫu 4','Trắng, gỗ nâu, đá xám',['#f1efeb','godam'],{kup:[0,'#f1efeb',.3,1.6],kgl:[0,'#f1efeb',.3,1.6],kfg:['godam',W,.07,4],klow:['godam',W,.07,4],kfr:[0,'#5a5048',.05,4],kgr:[0,'#1b1817',.05,4],kst:['kst',W,.4,1.6]}]],
   hinh:o=>o[2].map(c=>`<b style="background:${c[0]=='#'?c:`url(${TEX[c]}) center/300%`}"></b>`).join(''),
   dat:o=>{for(const k in o[3])put(k,...o[3][k]);(byMat.kgf||[]).forEach(m=>m.visible=!!o[4])}},
  son:{ten:'Màu sơn tường',ds:[['AP14-1','Trắng xám','#ecebe3'],['AP57-2','Be sáng','#e2d9c9']],
@@ -138,7 +140,7 @@ const SET={
 let mo=null;const chon={};
 function pick1(k,i,luu){const s=SET[k];if(!s.ds[i])i=0;chon[k]=i;s.dat(s.ds[i]);[...$('opts').children].forEach((b,n)=>{if(mo==k)b.setAttribute('aria-checked',n==i)});if(luu){capture();dirty=true;try{localStorage.setItem('ch9-'+k,i)}catch(e){}}}
 function openSet(k){mo=k;const s=SET[k];$('opts').hidden=!k;document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-expanded',b.dataset.m==k));if(!k)return;
- $('opts').setAttribute('aria-label',s.ten);$('opts').innerHTML=s.ds.map((o,i)=>`<button role="radio" aria-checked="${i==chon[k]}" data-i="${i}"><i>${s.hinh(o)}</i><span>${o[0]}<small>${o[1]}</small></span></button>`).join('');$('opts').scrollLeft=0}
+ $('opts').setAttribute('aria-label',s.ten);$('opts').innerHTML=s.ds.map((o,i)=>`<button role="radio" aria-checked="${i==chon[k]}" data-i="${i}"><i>${s.hinh(o)}</i><span>${o[0]}<small>${o[1]}</small></span></button>`).join('');const s1=$('opts').children[chon[k]];$('opts').scrollLeft=s1.offsetLeft-$('opts').offsetLeft-$('opts').clientWidth/2+s1.offsetWidth/2}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick1(mo,+b.dataset.i,true)});
 $('mats').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hint();const k=mo==b.dataset.m?null:b.dataset.m;openSet(k);if(k=='bep'&&mode=='in'&&cur[0]!='bep'){stop();room('bep')}});
 for(const k in SET){let i=0;try{i=+localStorage.getItem('ch9-'+k)||0}catch(e){}pick1(k,i,false)}
