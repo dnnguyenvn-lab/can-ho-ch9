@@ -19,8 +19,8 @@ const M={
  sheer:[0,'#fbfaf7',1,0,0,5,{alpha:.8,noocc:1,day:.95,two:1}], glass:[0,'#dfe8ea',1,.55,0,.4,{alpha:.1,noocc:1}], smoke:[0,'#4a3a30',1,.55,0,.4,{alpha:.2,noocc:1}], shade:[0,'#e9cda8',1,.03,0,5,{alpha:.82,noocc:1,emit:.45,two:1}], mirror:[0,'#eef0f0',1,1,1,0,{mirror:1}],
  lamp:[0,'#fff0d8',1,0,0,5,{emit:1,noocc:1}], led:[0,'#ffd9a0',1,0,0,5,{emit:.9,noocc:1}], globe:[0,'#c9a88a',1,.6,0,.4,{alpha:.3,noocc:1,emit:.12}],
 };
-const G={},order=[],lights=[],obst=[];let room='living',top=false,mx=[1,0,0,0,1,0,0,0,1,0,0,0];
-function grp(m){const k=room+'|'+m+(top?'^':'');if(!G[k]){G[k]={room,mat:m,top,pos:[],nrm:[],uv:[],smp:[],idx:[]};order.push(k)}return G[k]}
+const G={},order=[],lights=[],obst=[];let room='living',top=false,tag='',mx=[1,0,0,0,1,0,0,0,1,0,0,0];
+function grp(m){const k=room+'|'+m+(top?'^':'')+tag;if(!G[k]){G[k]={room,mat:m,top,tag,pos:[],nrm:[],uv:[],smp:[],idx:[]};order.push(k)}return G[k]}
 const tp=(x,y,z)=>[mx[0]*x+mx[1]*y+mx[2]*z+mx[9],mx[3]*x+mx[4]*y+mx[5]*z+mx[10],mx[6]*x+mx[7]*y+mx[8]*z+mx[11]];
 const tn=(x,y,z)=>[mx[0]*x+mx[1]*y+mx[2]*z,mx[3]*x+mx[4]*y+mx[5]*z,mx[6]*x+mx[7]*y+mx[8]*z];
 function at(x,y,z,ry,f,rx=0,rz=0){const o=mx,p=tp(x,y,z),c=Math.cos(ry),s=Math.sin(ry),a=Math.cos(rx),b=Math.sin(rx),e=Math.cos(rz),g=Math.sin(rz);
@@ -83,6 +83,7 @@ function cloth(m,w,z0,z1,y,drop,amp=.006,seed=1){const L=w+2*drop,q=.05,nu=Math.
   const n=Math.sin(d*9+t*7+seed)*Math.sin(t*23+d*3)*amp+Math.sin(t*41+d*5+seed*2)*amp*.5;return[x,Y+(ad<h?n+.004:0),z0+(z1-z0)*t+.012*Math.sin(d*6+seed)]};sheet(m,nu,nv,f,L/uv,(z1-z0)/uv,true);sheet(m,nu,nv,(s,t)=>{const p=f(s,t);return[p[0]*.994,p[1]-.006,p[2]]},L/uv,(z1-z0)/uv,false)}
 const light=(x,y,z,i,cone=1,c=[1,.94,.86])=>lights.push([x,y,z,i*c[0],i*c[1],i*c[2],cone]);
 function down(px,pz,i=1){const o=top;top=true;lathe('lamp',X(px),Z(pz),[[0,H-.004],[.036,H-.004]],14);lathe('trim',X(px),Z(pz),[[.036,H-.007],[.05,H-.007],[.052,H-.001]],14);top=o;light(X(px),H-.03,Z(pz),i)}
+function spot(px,pz,i){const o=top;top=true;lathe('lamp',X(px),Z(pz),[[0,H-.003],[.022,H-.003]],14);lathe('blackm',X(px),Z(pz),[[.022,H-.004],[.03,H-.012],[.042,H-.01],[.045,H-.001]],16);top=o;light(X(px),H-.03,Z(pz),i,2,[1,.9,.76])}
 function slot(x0,z0,x1,z1){const o=top;top=true;const f=H-.003;box('trim',X(x0),H-.008,Z(z0),X(x1),H,Z(z1),'Y');const w=(z1-z0)<(x1-x0);for(let i=0;i<3;i++){const e=.2+.24*i;w?box('blackm',X(x0)+.02,H-.011,Z(z0)+(Z(z1)-Z(z0))*e,X(x1)-.02,H-.008,Z(z0)+(Z(z1)-Z(z0))*(e+.12),'Y'):box('blackm',X(x0)+(X(x1)-X(x0))*e,H-.011,Z(z0)+.02,X(x0)+(X(x1)-X(x0))*(e+.12),H-.008,Z(z1)-.02,'Y')}top=o}
 const strip=(ax,ay,az,bx,by,bz,n,i)=>{for(let k=0;k<n;k++){const t=(k+.5)/n;light(ax+(bx-ax)*t,ay+(by-ay)*t,az+(bz-az)*t,i/n,0)}};
 const ob=(...r)=>obst.push(r);
@@ -121,8 +122,12 @@ function handle(x,z,dx,dz,s){ // tay nắm: vị trí, hướng dọc cánh, ph�
  for(const k of[-1,1]){const ox=dz?k*.05:0,oz=dx?k*.05:0;rod('blackm',[x,1.0,z],[x+ox,1.0,z+oz],.012);rod('blackm',[x+ox,1.0,z+oz],[x+ox+dx*.12,1.0,z+oz+dz*.12],.009)}}
 function frame(x0,z0,x1,z1,alongX){const p=6,e=2;if(alongX){bp('gocua',x0-p,z0-e,x0+1.5,z1+e,0,DH+.05,'y');bp('gocua',x1-1.5,z0-e,x1+p,z1+e,0,DH+.05,'y');bp('gocua',x0+1.5,z0-e,x1-1.5,z1+e,DH-.01,DH+.05)}else{bp('gocua',x0-e,z0-p,x1+e,z0+1.5,0,DH+.05,'y');bp('gocua',x0-e,z1-1.5,x1+e,z1+p,0,DH+.05,'y');bp('gocua',x0-e,z0+1.5,x1+e,z1-1.5,DH-.01,DH+.05)}}
 room='living';D.slice(0,5).forEach(([r])=>frame(r[0],r[1],r[2],r[3],true));frame(38,282,64,422,false);
-const leaf=(rm,x,z0,z1,hz)=>{room=rm;bp('gocua',x,z0,x+5,z1,.008,DH-.02);handle(X(x+2.5),Z(hz),0,hz>(z0+z1)/2?-1:1);ob(x-1,z0,x+6,z1)};
-leaf('wc1',421,160,254,170);leaf('wc2',421,624,716,634);leaf('master',563,731,832,822);leaf('bed2',1031,731,832,822);leaf('bed3',1091,731,832,822);
+const doors=[];
+function leaf(rm,px,pz,w,dir,side,ry){ // bản lề px,pz; cánh dài w theo hướng dir; dày về phía side
+ const i=doors.length,L=w*S,t=.042,off=i*.37;doors.push({x:X(px),z:Z(pz),ry,mx:X(px)+dir*L/2,room:rm});room=rm;
+ for(const[g,a]of[['c',0],['o',ry]]){tag='~'+i+g;at(X(px),0,Z(pz),a,()=>at(-off,0,0,0,()=>{const a0=off+(dir<0?-L:0);box('gocua',a0,.018,side<0?-t:0,a0+L,DH-.014,side<0?0:t,'',.11);handle(off+dir*(L-.075),side*t/2,-dir,0,1)}))}tag=''}
+leaf('wc1',426.2,255.4,96.4,-1,1,-Math.PI/2);leaf('wc2',428.2,717.4,98.4,-1,1,-Math.PI/2);leaf('master',568.2,729.6,99.4,-1,-1,Math.PI/2);leaf('bed2',1036.2,729.6,99.4,-1,-1,Math.PI/2);leaf('bed3',1090.8,729.6,99.4,1,-1,-Math.PI/2);
+for(const o of[[420,160,429,254],[420,624,429,716],[562,731,570,832],[1030,731,1038,832],[1090,731,1097,832]])ob(...o);
 room='living';bp('gocua',46,284,53,420,.005,DH-.01);bp('blackm',53,404,54.5,411,.9,1.25);rod('blackm',[X(56),1.0,Z(408)],[X(56),1.0,Z(395)],.011);ob(36,282,64,422);
 // cửa trượt logia
 room='living';for(const[a,b,o]of[[165,290,0],[438,563,5]]){const x=1396+o;for(const z of[a,b-5])bp('alu',x,z,x+4,z+5,.0,2.4);bp('alu',x,a+5,x+4,b-5,0,.06);bp('alu',x,a+5,x+4,b-5,2.34,2.4);bp('glass',x+1.5,a+5,x+2.5,b-5,.06,2.34,'xyYzZ',1);bp('glass',x+1.5,a+5,x+2.5,b-5,.06,2.34,'XyYzZ',1);ob(1391,a,1408,b)}
@@ -137,25 +142,30 @@ for(const px of[362,404]){rod('blackm',[X(px),H,Z(478)],[X(px),1.95,Z(478)],.003
 {const F=(x0,x1,z,y0,y1,m)=>bp(m,x0+.25,z,x1-.25,z+2.4,y0,y1),Fx=(z0,z1,x,y0,y1,m)=>bp(m,x,z0+.25,x+2.4,z1-.25,y0,y1);
 bp('klow',450,63,835,131,0,.09,'xyYz');bp('klow',450,131,517,264,0,.09,'xyYz');bp('kfr',450,63,835,135.6,.09,.86,'xyYz');bp('kfr',450,135.6,521.6,268,.09,.86,'xyYz');
 bp('klow',450,268,523.6,269.4,.0,.858,'xyz');bp('kgr',524,135.6,835,137.4,.832,.858,'z');bp('kgr',521.6,138,523.4,268,.832,.858,'x');
-for(let i=0;i<5;i++){const a=526+i*61.8;if(i==4){for(let k=0;k<3;k++)F(a,a+61.8,136,.1+k*.242,.1+k*.242+.238,'klow')}else F(a,a+61.8,136,.1,.826,'klow')}
+const yT=2.485; // mép trên cánh tủ trên, phía trên là nẹp kịch trần
+F(526,543,136,.1,.826,'klow');F(543,617,136,.1,.225,'klow');for(let k=0;k<3;k++)F(617,682,136,.1+k*.242,.1+k*.242+.238,'klow');F(682,739.5,136,.1,.826,'klow');F(739.5,797,136,.1,.826,'klow');F(797,835,136,.1,.826,'klow');
+for(let i=0;i<3;i++)Fx(140+i*42.67,140+(i+1)*42.67,522,.1,.826,'klow');
 // lò nướng âm dưới bếp từ
-Fx(140,162,522,.1,.826,'klow');Fx(236,268,522,.1,.826,'klow');Fx(162,236,522,.1,.225,'klow');bp('blackm',521.8,162.5,523.4,235.5,.225,.826,'x');bp('black',523.4,163.5,525,234.5,.235,.68,'x');bp('black',523.4,163.5,525,234.5,.688,.82,'x');rod('inox',[X(528.5),.645,Z(176)],[X(528.5),.645,Z(222)],.011);for(const z of[178,220])rod('inox',[X(525),.645,Z(z)],[X(528.5),.645,Z(z)],.007,6);for(const z of[180,218])at(X(525),.755,Z(z),0,()=>cyl('inox',0,0,0,.016,.017,.017,16),0,-Math.PI/2);bp('lamp',525,195,525.3,203,.745,.765,'x');
+bp('blackm',543.5,135.8,616.5,137.4,.225,.826,'z');bp('black',544.5,137.4,615.5,139,.235,.68,'z');bp('black',544.5,137.4,615.5,139,.688,.82,'z');rod('inox',[X(557),.645,Z(142.5)],[X(603),.645,Z(142.5)],.011);for(const x of[559,601])rod('inox',[X(x),.645,Z(139)],[X(x),.645,Z(142.5)],.007,6);for(const x of[561,599])at(X(x),.755,Z(139),0,()=>cyl('inox',0,0,0,.016,.017,.017,16),Math.PI/2);bp('lamp',576,139,584,139.3,.745,.765,'z');
 bp('kst',450,63,835,140,.86,.9);bp('kst',450,140,526,270,.86,.9);bp('kst',450,63,835,65,.9,1.52,'zxXyY',.08);bp('kst',450,65,452,268,.9,1.52,'xyYz',.08);
-bp('kfr',450,63,835,106,1.52,2.34,'xz');bp('kfr',450,106,493,268,1.52,2.34,'xz');
-for(let i=0;i<6;i++)F(493+i*57,493+(i+1)*57,106,1.525,2.315,i==3||i==4?'kgl':'kup');for(const i of[3,4]){const a=493.3+i*57,b=a+56.4;for(const[c,d,e,f]of[[a,a+2.4,1.526,2.314],[b-2.4,b,1.526,2.314],[a+2.4,b-2.4,1.526,1.546],[a+2.4,b-2.4,2.294,2.314]])bp('kgf',c,108.3,d,108.9,e,f,'z')}Fx(108,160,493,1.525,2.315,'kup');Fx(160,198,493,1.6,2.315,'kup');Fx(198,236,493,1.6,2.315,'kup');Fx(236,268,493,1.525,2.315,'kup');bp('kup',450,268,495.4,269.5,1.52,2.34,'xz');
-bp('inox',452,161,497,235,1.525,1.592,'x');bp('blackm',497,192,497.4,206,1.545,1.572,'x');
-bp('inox',606,80,717,130,.895,.906,'y');bp('blackm',612,85,658,125,.9,.908,'y');bp('blackm',664,85,711,125,.9,.908,'y');
-rod('chrome',[X(661),.9,Z(76)],[X(661),1.2,Z(76)],.013);rod('chrome',[X(661),1.2,Z(76)],[X(661),1.24,Z(90)],.012);rod('chrome',[X(661),1.24,Z(90)],[X(661),1.13,Z(100)],.012);
-bp('black',456,163,522,233,.9,.908,'y');for(const[a,b]of[[474,181],[504,181],[474,214],[504,214]])lathe('alu',X(a),Z(b),[[.075,.9085],[.07,.9087]],20);
-lathe('inox',X(482),Z(182),[[0,.91],[.1,.91],[.105,.92],[.105,1.03],[.11,1.035],[.1,1.045],[.03,1.065],[0,1.066]],26);cyl('inox',X(482),Z(182),1.066,1.09,.014,.018,12);for(const e of[-1,1])rod('inox',[X(482)-.03,1.01,Z(182)+e*.125],[X(482)+.03,1.01,Z(182)+e*.125],.006,6);
+bp('kfr',450,63,835,106,1.52,H,'xzY');bp('kfr',450,106,493,268,1.52,H,'xzY');
+const xs=[493,543,580,617,671.5,726,780.5,835];for(let i=0;i<7;i++)F(xs[i],xs[i+1],106,i==1||i==2?1.6:1.525,yT,i==4||i==5?'kgl':'kup');for(const i of[4,5]){const a=xs[i]+.3,b=xs[i+1]-.3;for(const[c,d,e,f]of[[a,a+2.4,1.526,yT-.001],[b-2.4,b,1.526,yT-.001],[a+2.4,b-2.4,1.526,1.546],[a+2.4,b-2.4,yT-.021,yT-.001]])bp('kgf',c,108.3,d,108.9,e,f,'z')}
+for(let i=0;i<3;i++)Fx(108+i*53.33,108+(i+1)*53.33,493,1.525,yT,'kup');bp('kup',450,268,495.4,269.5,1.52,H,'xzY');
+bp('kup',495,106,833,107.8,yT+.005,H,'xXzY');bp('kup',493,107.8,494.8,268,yT+.005,H,'xzZY'); // nẹp kịch trần
+bp('inox',543.5,65,616.5,110,1.525,1.592,'z');bp('blackm',573,110,587,110.4,1.545,1.572,'z');
+// chậu rửa: mép phải cách khoang tủ lạnh 30 cm
+bp('inox',686,80,797,130,.895,.906,'y');bp('blackm',692,85,738,125,.9,.908,'y');bp('blackm',744,85,791,125,.9,.908,'y');
+rod('chrome',[X(741),.9,Z(76)],[X(741),1.2,Z(76)],.013);rod('chrome',[X(741),1.2,Z(76)],[X(741),1.24,Z(90)],.012);rod('chrome',[X(741),1.24,Z(90)],[X(741),1.13,Z(100)],.012);
+bp('black',545,70,615,128,.9,.908,'y');for(const[a,b]of[[563,84],[597,84],[563,114],[597,114]])lathe('alu',X(a),Z(b),[[.075,.9085],[.07,.9087]],20);
+{const px=X(564),pz=Z(88);lathe('inox',px,pz,[[0,.91],[.1,.91],[.105,.92],[.105,1.03],[.11,1.035],[.1,1.045],[.03,1.065],[0,1.066]],26);cyl('inox',px,pz,1.066,1.09,.014,.018,12);for(const e of[-1,1])rod('inox',[px+e*.125,1.01,pz-.03],[px+e*.125,1.01,pz+.03],.006,6)}
 // khoang tủ lạnh cùng màu cánh tủ trên
-bp('kfg',833,63,838,147,0,2.42,'yz');bp('kfg',922,63,927,147,0,2.42,'yz');bp('kfr',838,63,922,143,1.86,2.42,'xXz');bp('blackm',838,63,922,140,1.83,1.86,'xXz');
-for(const[a,b]of[[838.3,879.8],[880.2,921.7]])bp('kfg',a,143,b,145.4,1.87,2.41);
+bp('kfg',833,63,838,147,0,H,'yzY');bp('kfg',922,63,927,147,0,H,'yzY');bp('kfr',838,63,922,143,1.86,H,'xXzY');bp('blackm',838,63,922,140,1.83,1.86,'xXz');
+for(const[a,b]of[[838.3,879.8],[880.2,921.7]])bp('kfg',a,143,b,145.4,1.87,yT);bp('kfg',838,143,922,144.8,yT+.005,H,'xXzY');
 bp('blackm',841,66,919,140,.03,1.82,'z');bp('inox',841.5,140,879.4,145.5,.06,1.81);bp('inox',880.6,140,918.5,145.5,.06,1.81);
 bp('blackm',846,145.5,868,146.2,.86,1.26,'z');bp('black',846,146.2,868,146.6,1.12,1.25,'z');bp('led',853,146.6,861,146.8,1.17,1.205,'z');for(const x of[852,858.5])bp('inox',x,146.2,x+4,147.2,1.0,1.09,'z');bp('blackm',872.5,145.5,879,146.6,.86,1.26,'z');bp('blackm',881,145.5,887.5,146.6,.86,1.26,'z');bp('kfr',889,145.5,914,145.75,.86,.863,'z');bp('kfr',889,145.5,914,145.75,1.257,1.26,'z');bp('kfr',913.7,145.5,914,145.75,.86,1.26,'z');
-strip(X(530),1.49,Z(84),X(825),1.49,Z(84),7,1.5);strip(X(470),1.49,Z(110),X(470),1.49,Z(255),4,.8);bp('led',500,100,833,102,1.512,1.52);
-const vx=X(770),vz=Z(98);lathe('blackm',vx,vz,[[.04,.9],[.075,.96],[.06,1.08],[.03,1.14],[0,1.13]],16,true);for(let i=0;i<10;i++){const a=i*2.4,k=.05+.03*(i%3);ball('leaf',vx+Math.cos(a)*k,1.22+.03*(i%4),vz+Math.sin(a)*k,.022,6);rod('green',[vx,1.13,vz],[vx+Math.cos(a)*k,1.22+.03*(i%4),vz+Math.sin(a)*k],.0025,4)}
-cyl('ceram',X(735),Z(95),.9,1.06,.045);cyl('bronze',X(735),Z(95),1.06,1.075,.047);bp('ven2',545,72,585,78,.9,1.2);
+strip(X(530),1.49,Z(84),X(825),1.49,Z(84),7,1.5);strip(X(470),1.49,Z(110),X(470),1.49,Z(255),4,.8);bp('led',500,100,542,102,1.512,1.52);bp('led',618,100,833,102,1.512,1.52);light(X(580),1.5,Z(96),.3,0);
+const vx=X(480),vz=Z(228);lathe('blackm',vx,vz,[[.04,.9],[.075,.96],[.06,1.08],[.03,1.14],[0,1.13]],16,true);for(let i=0;i<10;i++){const a=i*2.4,k=.05+.03*(i%3);ball('leaf',vx+Math.cos(a)*k,1.22+.03*(i%4),vz+Math.sin(a)*k,.022,6);rod('green',[vx,1.13,vz],[vx+Math.cos(a)*k,1.22+.03*(i%4),vz+Math.sin(a)*k],.0025,4)}
+cyl('ceram',X(474),Z(176),.9,1.06,.045);cyl('bronze',X(474),Z(176),1.06,1.075,.047);bp('ven2',636,68,672,73,.9,1.19);
 ob(450,63,927,149);ob(450,63,532,272)}
 
 // ---------- vách tivi ----------
@@ -277,6 +287,7 @@ at(X(1400),0,Z(822),Math.PI,()=>{rb('blushv',0,.44,0,.5,.1,.5,.045);shell('blush
 drape('sheer',1526,800,1526,1000,.02,H-.01,.02,.11);drape('drape',1521,735,1521,800,.02+.78,H-.01,.026,.12);drape('drape',1518,985,1518,1080,.02,H-.01,.03,.12);
 for(const[a,b]of[[1200,900],[1400,900],[1200,1120],[1470,1120],[1290,790],[1130,860]])down(a,b,.9);slot(1130,760,1240,776)}
 // ---------- phòng vệ sinh ----------
+const LED=.35,SPOT=.95,FILL=.34;
 function bath(rm,o){room=rm;const z=p=>p+o,e=rm=='wc2'?-7:0; // o: dời theo trục z
  const wz=z(76);
  bp('chrome',179,z(133),181,z(135),0,2.1);bp('glass',179.5,z(133),180.5,z(200),.01,2.1,'xyYzZ',1);bp('glass',179.5,z(133),180.5,z(200),.01,2.1,'XyYzZ',1);bp('chrome',179,z(133),181,rm=='wc2'?717:255,2.1,2.125);
@@ -290,10 +301,10 @@ function bath(rm,o){room=rm;const z=p=>p+o,e=rm=='wc2'?-7:0; // o: dời theo tr
  lathe('chrome',0,.03,[[0,.716],[.022,.716],[.022,.719],[0,.72]],16);lathe('chrome',0,-.12,[[.012,.79],[.012,.8],[0,.8]],12);
  // vòi một tay gạt
  lathe('chrome',0,-.19,[[.03,.854],[.03,.862],[.024,.87],[.023,.965],[0,.97]],22);at(0,.925,-.19,0,()=>rb('chrome',0,0,.07,.034,.03,.14,.012),.18);rod('chrome',[0,.912,-.065],[0,.89,-.065],.011,12);at(0,.985,-.19,0,()=>rb('chrome',0,.004,.03,.036,.018,.1,.008),-.25)});
- bp('mirror',310,wz+1,434,wz+2,1.05,2.05,'xXyYz',.5);bp('alu',309.4,wz,434.6,wz+1,1.045,2.055,'z');strip(X(320),2.12,Z(wz+10),X(425),2.12,Z(wz+10),4,1.1);bp('led',312,wz,432,wz+1.5,2.075,2.09,'z');
+ bp('mirror',310,wz+1,434,wz+2,1.05,2.05,'xXyYz',.5);bp('alu',309.4,wz,434.6,wz+1,1.045,2.055,'z');strip(X(320),2.12,Z(wz+10),X(425),2.12,Z(wz+10),4,LED);bp('led',312,wz,432,wz+1.5,2.075,2.09,'z');
  lathe('blackm',X(420),Z(wz+20),[[.028,.81],[.03,.92],[.01,.94],[0,.94]],14);rod('chrome',[X(205),.98,Z(wz+3)],[X(205),1.05,Z(wz+7)],.008);cyl('ceram',X(208),Z(wz+8),.86,.96,.05,.05,16);rod('chrome',[X(292),.55,Z(wz+4)],[X(292),.8,Z(wz+5)],.007);rod('chrome',[X(292),.78,Z(wz+4)],[X(292),.84,Z(wz+11)],.015);
  bp('linen',181.5,z(160),184,z(186),.75,1.35);
- top=true;bp('trim',300,z(180),328,z(196),H-.012,H,'Y');top=false;for(const[a,b]of[[120,z(185)],[249,wz+75],[370,wz+75]])down(a,b,1.25);
+ top=true;bp('trim',300,z(180),328,z(196),H-.012,H,'Y');top=false;for(const[a,b,i]of[[334,wz+25,1],[408,wz+25,1],[249,wz+24,.9],[120,z(160),.8],[205,z(226),.75],[300,z(228),.75]])spot(a,b,i*SPOT);down(300,z(150),FILL);
  ob(64,wz,436,wz+58);ob(222,wz,276,wz+82);ob(307,wz,436,wz+66);ob(176,z(133),184,z(200))}
 bath('wc1',0);bath('wc2',436);
 // ---------- logia ----------
@@ -313,6 +324,6 @@ room='ext';bp('cap',30,16,1569,1256,-.2,-.02,'y',1.2);
 for(const k of order){const g=G[k],P=g.pos,N=g.nrm,I=g.idx;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,u=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],v=[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]],n=cross(u,v);
  if(n[0]*(N[a]+N[b]+N[c])+n[1]*(N[a+1]+N[b+1]+N[c+1])+n[2]*(N[a+2]+N[b+2]+N[c+2])<-1e-12){const q=I[t+1];I[t+1]=I[t+2];I[t+2]=q;out0.f++}}}
 const wallsObst=W.map(w=>w.slice());
-const out={flips:out0.f,S,H,X,Z,OX,OZ,M,groups:order.map(k=>G[k]).filter(g=>g.pos.length),lights,obst,walls:wallsObst,rooms:RR};
+const out={flips:out0.f,S,H,X,Z,OX,OZ,M,groups:order.map(k=>G[k]).filter(g=>g.pos.length),lights,obst,walls:wallsObst,doors,rooms:RR};
 if(typeof module!='undefined')module.exports=out;else root.APT=out;
 })(typeof window!='undefined'?window:globalThis);
